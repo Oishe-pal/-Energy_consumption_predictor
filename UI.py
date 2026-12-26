@@ -5,7 +5,7 @@ import streamlit as st
 
 from Regression_model import fit_energy_model
 
-st.set_page_config(page_title="Energy Consumption Predictor", page_icon="⚡", layout="wide")
+st.set_page_config(page_title="Energy Consumption Predictor", layout="wide")
 
 
 @st.cache_resource
@@ -36,7 +36,7 @@ with st.sidebar:
     st.write(f"Train rows: **{len(X_train)}**  \nTest rows: **{len(X_test)}**")
 
 tab_predict, tab_slices, tab_perf = st.tabs(
-    ["🔮 Predict", "📈 Feature Slices", "📊 Model Performance"]
+    [" Predict", " Feature Slices", "Model Performance"]
 )
 
 # ---------- Tab 1: Predict ----------
