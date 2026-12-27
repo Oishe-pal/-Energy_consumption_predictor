@@ -30,6 +30,7 @@ Output:
 4. One-hot encode the text columns (turn words into 0s and 1s)
 5. Train a linear regression model
 6. Check it with MSE and R²
+7. added the overfitting check curve by showing validation and train error 
 
 ## How to run
 
@@ -63,6 +64,7 @@ The score is almost perfect. I think this is because the data was probably made 
 - multivariable linear regression prediction
 - added the effect of catagorical data
 - the visualization of the data was also added in the app
+- the concept of overfitting and how to check and avoid it
 
 # Next steps
 
