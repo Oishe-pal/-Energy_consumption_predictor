@@ -3,9 +3,9 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from Regression_model import fit_energy_model
+from Regression_model import fit_energy_model, get_learning_curve
 
-st.set_page_config(page_title="Energy Consumption Predictor", layout="wide")
+st.set_page_config(page_title="Energy Consumption Predictor", page_icon="⚡", layout="wide")
 
 
 @st.cache_resource
@@ -19,13 +19,12 @@ reg = model.named_steps["linearregression"]
 y_pred = model.predict(X_test)
 
 num_features = X.select_dtypes(include="number").columns.tolist()
-# names after scaling and one-hot encoding, without the "num__" / "cat__" prefix
 encoded_names = [name.split("__", 1)[1] for name in prepare.get_feature_names_out()]
 
-st.title("⚡ Energy Consumption Predictor")
+st.title(" Energy Consumption Predictor")
 st.caption("Multiple linear regression on building energy data.")
 
-# ---------- Sidebar ----------
+#  Sidebar
 with st.sidebar:
     st.header("About")
     st.write("This app scales the numbers, one-hot encodes the categories "
@@ -36,10 +35,10 @@ with st.sidebar:
     st.write(f"Train rows: **{len(X_train)}**  \nTest rows: **{len(X_test)}**")
 
 tab_predict, tab_slices, tab_perf = st.tabs(
-    [" Predict", " Feature Slices", "Model Performance"]
+    [" Predict", " Feature Slices", " Model Performance"]
 )
 
-# ---------- Tab 1: Predict ----------
+#  Predict-
 with tab_predict:
     st.subheader("Enter a building's details")
     cols = st.columns(3)
@@ -79,7 +78,7 @@ with tab_predict:
         plt.tight_layout()
         st.pyplot(fig)
 
-# ---------- Tab 2: Feature slices ----------
+# Feature slices -
 with tab_slices:
     st.subheader("Regression line for each numeric feature")
     st.caption("Other numbers are held at their mean, categories at their most common value.")
@@ -99,7 +98,7 @@ with tab_slices:
     plt.tight_layout()
     st.pyplot(fig)
 
-# ---------- Tab 3: Model performance ----------
+#  Model performance -
 with tab_perf:
     c1, c2 = st.columns(2)
     with c1:
@@ -120,6 +119,26 @@ with tab_perf:
         ax.set_xlabel("Predicted")
         ax.set_ylabel("Residual (actual - predicted)")
         st.pyplot(fig)
+
+    st.subheader("Overfitting check: train vs validation error")
+    sizes, train_err, val_err = get_learning_curve(model, X_train, y_train)
+    fig, ax = plt.subplots(figsize=(10, 4))
+    ax.plot(sizes, train_err, marker="o", label="Train error")
+    ax.plot(sizes, val_err, marker="o", label="Validation error")
+    ax.set_ylim(0, max(train_err.max(), val_err.max()) * 1.3)
+    ax.set_xlabel("Number of training rows")
+    ax.set_ylabel("RMSE")
+    ax.grid(True, alpha=0.3)
+    ax.legend()
+    st.pyplot(fig)
+
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Train RMSE", f"{train_err[-1]:.5f}")
+    m2.metric("Validation RMSE", f"{val_err[-1]:.5f}")
+    m3.metric("Gap", f"{val_err[-1] - train_err[-1]:.5f}")
+    st.caption("An overfitting model has a train error far below its validation error. "
+               "Curves that end close together show no sign of that. "
+               "Validation uses 5-fold cross-validation on the training rows only.")
 
     st.subheader("Model coefficients")
     st.dataframe(pd.DataFrame({"Feature": encoded_names, "Weight": reg.coef_})
